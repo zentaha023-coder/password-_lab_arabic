@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر قوة كلمات السر</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0b1020;color:#f2f2f2;margin:0;padding:20px}
+.card{max-width:720px;margin:auto;background:#171d33;border-radius:16px;padding:24px}
+h1{font-size:24px;margin:0 0 8px}.sub{color:#b9bdd6;line-height:1.8}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:10px;border:1px solid #333a5e;background:#10162a;color:#fff;font-size:18px;margin-top:14px}
+.bar{height:14px;background:#10162a;border-radius:99px;margin:16px 0 8px;overflow:hidden}
+.fill{height:100%;width:0;background:#e5484d;transition:.3s}
+#verdict{font-size:20px;font-weight:700}
+ul{line-height:2;color:#d8dbec}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#f5b301;color:#111;font-size:16px;font-weight:700;cursor:pointer;margin-top:12px}
+.gen{background:#10162a;border:1px dashed #333a5e;border-radius:12px;padding:14px;margin-top:14px;direction:ltr;text-align:left;font-family:monospace;word-break:break-all;display:none}
+.warn{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>🔐 مختبر قوة كلمات السر</h1>
+<p class="sub">اكتب كلمة سر <b>تجريبية</b> وهنقيس قوتها ونشرح ليه. كل الحسابات بتحصل في متصفحك بس، ومفيش أي حاجة بتتبعت لأي سيرفر.</p>
+<p class="warn">⚠️ ما تكتبش كلمة سرك الحقيقية هنا ولا في أي موقع، جرّب بكلمة شبهها بس.</p>
+<input id="pw" type="text" placeholder="اكتب كلمة سر تجريبية..." oninput="check()" autocomplete="off">
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div id="verdict">ابدأ الكتابة...</div>
+<ul id="tips"></ul>
+<button onclick="genPass()">ولّد لي عبارة سر قوية</button>
+<div class="gen" id="gen"></div>
+</div>
+<script>
+const common=['123456','password','12345678','qwerty','123456789','111111','123123','admin','letmein','welcome','football','iloveyou','taha','egypt','cairo','ahmed','mohamed'];
+function check(){
+ const pw=document.getElementById('pw').value;
+ const fill=document.getElementById('fill'),v=document.getElementById('verdict'),tips=document.getElementById('tips');
+ if(!pw){fill.style.width='0';v.textContent='ابدأ الكتابة...';tips.innerHTML='';return;}
+ let pool=0; const notes=[];
+ if(/[a-z]/.test(pw))pool+=26; if(/[A-Z]/.test(pw))pool+=26;
+ if(/[0-9]/.test(pw))pool+=10; if(/[^A-Za-z0-9]/.test(pw))pool+=33;
+ const entropy=Math.round(pw.length*Math.log2(pool||1));
+ let score=Math.min(100,Math.round(entropy*1.4));
+ if(pw.length<8){score=Math.min(score,25);notes.push('قصيرة أوي: خليها 12 حرف على الأقل، والأطول أحسن.');}
+ if(!/[A-Z]/.test(pw))notes.push('ضيف حروف كبيرة.');
+ if(!/[0-9]/.test(pw))notes.push('ضيف أرقام، بس مش تاريخ ميلادك.');
+ if(!/[^A-Za-z0-9]/.test(pw))notes.push('ضيف رمز زي ! أو # أو _.');
+ if(/(.)\1\1/.test(pw)){score-=15;notes.push('في حروف مكررة ورا بعض، ده بيضعفها.');}
+ if(/012|123|234|345|456|567|678|789|abc|qwe/i.test(pw)){score-=15;notes.push('في تسلسل سهل التخمين زي 123 أو abc.');}
+ if(common.some(c=>pw.toLowerCase().includes(c))){score=Math.min(score,15);notes.push('فيها كلمة مشهورة أو اسم شائع، دي أول حاجة المخترق بيجربها.');}
+ score=Math.max(2,Math.min(100,score));
+ fill.style.width=score+'%';
+ fill.style.background=score<35?'#e5484d':score<60?'#f5b301':score<80?'#7ac74f':'#2e9e5b';
+ const label=score<35?'ضعيفة جداً 🔴':score<60?'متوسطة 🟡':score<80?'قوية 🟢':'قوية جداً 💪';
+ v.textContent=`${label} — النتيجة ${score}/100 (قوة تقريبية: ${entropy} بت)`;
+ if(!notes.length)notes.push('ممتازة. فعّل التحقق بخطوتين، وما تستخدمهاش في أكتر من حساب.');
+ tips.innerHTML=notes.map(n=>`<li>${n}</li>`).join('');
+}
+function genPass(){
+ const words=['nile','falcon','desert','coffee','bridge','orange','pyramid','garden','rocket','island','winter','falafel','museum','harbor','cactus','lantern'];
+ const pick=()=>words[Math.floor(Math.random()*words.length)];
+ const sym='!@#$%&*'[Math.floor(Math.random()*7)];
+ const num=Math.floor(10+Math.random()*90);
+ const pass=`${pick()}-${pick()}-${pick()}-${num}${sym}`;
+ const g=document.getElementById('gen');g.textContent=pass;g.style.display='block';
+ document.getElementById('pw').value=pass;check();
+}
+</script>
+</body>
+</html>
